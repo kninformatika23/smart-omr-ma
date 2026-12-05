@@ -2,148 +2,346 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#142d4e">
-  <title>SMART OMR MA Bahauddin</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17365D">
+<title>SMART OMR MA Bahauddin</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background: #eef3f9;
-      color: #172b45;
-      text-align: center;
-    }
+body {
+  margin: 0;
+  padding: 16px;
+  font-family: Arial, sans-serif;
+  background: #edf2f8;
+  color: #18324f;
+}
 
-    .container {
-      max-width: 520px;
-      margin: 25px auto;
-      padding: 22px;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px #00000015;
-    }
+.container {
+  max-width: 600px;
+  margin: 12px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 3px 15px #0002;
+}
 
-    h1 {
-      color: #174a7e;
-      font-size: 25px;
-    }
+.header {
+  text-align: center;
+  padding-bottom: 15px;
+}
 
-    p {
-      line-height: 1.5;
-    }
+.header h1 {
+  margin-bottom: 5px;
+  color: #174a7e;
+}
 
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 13px 20px;
-      margin: 7px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      background: #1769aa;
-      color: white;
-    }
+.header p {
+  margin-top: 5px;
+  color: #64748b;
+}
 
-    button:disabled {
-      opacity: 0.5;
-    }
+.section {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 12px;
+  background: #f4f7fb;
+}
 
-    video {
-      width: 100%;
-      margin-top: 15px;
-      background: #111;
-      border-radius: 12px;
-    }
+.section h3 {
+  margin-top: 0;
+}
 
-    #status {
-      margin-top: 15px;
-      padding: 12px;
-      background: #edf5ff;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-  </style>
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  padding: 10px 7px;
+  border-bottom: 1px solid #dce4ed;
+  text-align: center;
+}
+
+th {
+  background: #e4edf7;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 9px;
+  border: none;
+  border-radius: 10px;
+  background: #1769aa;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: #52677e;
+}
+
+button.success {
+  background: #168451;
+}
+
+video, #preview {
+  width: 100%;
+  display: block;
+  margin-top: 14px;
+  border-radius: 10px;
+  background: #111;
+}
+
+#preview {
+  display: none;
+  background: white;
+}
+
+#status {
+  margin-top: 15px;
+  padding: 13px;
+  background: #e7f1fc;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.note {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.total {
+  font-weight: bold;
+  color: #168451;
+}
+</style>
 </head>
 
 <body>
-  <div class="container">
+
+<div class="container">
+
+  <div class="header">
     <h1>SMART OMR</h1>
     <h3>MA Bahauddin</h3>
+    <p>Sistem Koreksi Lembar Jawaban</p>
+  </div>
 
-    <p>Sistem Koreksi Lembar Jawaban Komputer</p>
+  <div class="section">
+    <h3>📊 Pembobotan Nilai</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Bagian</th>
+          <th>Jumlah</th>
+          <th>Poin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>A</td><td>15 soal</td><td>15</td></tr>
+        <tr><td>B</td><td>3 soal</td><td>9</td></tr>
+        <tr><td>C</td><td>4 soal</td><td>10</td></tr>
+        <tr><td>D</td><td>8 pernyataan</td><td>16</td></tr>
+        <tr><td>E</td><td>4 soal</td><td>8</td></tr>
+        <tr><td>F</td><td>4 soal</td><td>12</td></tr>
+        <tr><td>G</td><td>3 soal</td><td>30</td></tr>
+        <tr class="total">
+          <td colspan="2">TOTAL NILAI</td>
+          <td>100</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="note">
+      A–D dikoreksi otomatis. E–G dikoreksi secara manual.
+    </p>
+  </div>
+
+  <div class="section">
+    <h3>📷 Pemindaian Lembar Jawaban</h3>
 
     <button id="startBtn" onclick="startCamera()">
-      📷 BUKA KAMERA
-    </button>
-
-    <button id="stopBtn" onclick="stopCamera()" disabled>
-      TUTUP KAMERA
+      BUKA KAMERA
     </button>
 
     <video id="camera" autoplay playsinline></video>
+
+    <button id="captureBtn" onclick="capturePhoto()" disabled>
+      AMBIL FOTO LEMBAR JAWABAN
+    </button>
+
+    <button id="stopBtn" class="secondary"
+      onclick="stopCamera()" disabled>
+      TUTUP KAMERA
+    </button>
 
     <div id="status">
       Kamera belum diaktifkan.
     </div>
   </div>
 
-  <script>
-    let cameraStream = null;
+  <div class="section">
+    <h3>🖼️ Hasil Foto</h3>
 
-    async function startCamera() {
-      const status = document.getElementById("status");
-      const video = document.getElementById("camera");
-      const startBtn = document.getElementById("startBtn");
-      const stopBtn = document.getElementById("stopBtn");
+    <img id="preview" alt="Foto lembar jawaban">
 
-      try {
-        if (!navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia) {
-          throw new Error("Browser tidak mendukung akses kamera. Gunakan HTTPS dan browser terbaru.");
-        }
+    <button id="retakeBtn" class="secondary"
+      onclick="retakePhoto()" style="display:none">
+      FOTO ULANG
+    </button>
 
-        status.textContent = "Meminta izin kamera...";
+    <button id="downloadBtn" class="success"
+      onclick="downloadPhoto()" style="display:none">
+      SIMPAN FOTO KE HP
+    </button>
 
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: "environment" }
-          },
-          audio: false
-        });
+    <p class="note">
+      Pastikan seluruh lembar jawaban terlihat, tidak terpotong,
+      dan pencahayaan cukup.
+    </p>
+  </div>
 
-        video.srcObject = cameraStream;
-        await video.play();
+</div>
 
-        status.textContent = "Kamera berhasil dibuka!";
-        startBtn.disabled = true;
-        stopBtn.disabled = false;
+<script>
+let cameraStream = null;
+let photoBlob = null;
 
-      } catch (error) {
-        status.textContent =
-          "Kamera gagal dibuka: " + error.message;
-      }
+const video = document.getElementById("camera");
+const preview = document.getElementById("preview");
+const statusBox = document.getElementById("status");
+
+async function startCamera() {
+  try {
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Browser tidak mendukung akses kamera.");
     }
 
-    function stopCamera() {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        cameraStream = null;
-      }
+    statusBox.textContent = "Meminta izin kamera...";
 
-      document.getElementById("camera").srcObject = null;
-      document.getElementById("status").textContent =
-        "Kamera sudah ditutup.";
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      },
+      audio: false
+    });
 
-      document.getElementById("startBtn").disabled = false;
-      document.getElementById("stopBtn").disabled = true;
+    video.srcObject = cameraStream;
+    await video.play();
+
+    document.getElementById("startBtn").disabled = true;
+    document.getElementById("captureBtn").disabled = false;
+    document.getElementById("stopBtn").disabled = false;
+
+    statusBox.textContent =
+      "Kamera aktif. Arahkan ke seluruh lembar jawaban.";
+
+  } catch (error) {
+    statusBox.textContent =
+      "Kamera gagal dibuka: " + error.message;
+  }
+}
+
+function capturePhoto() {
+  if (!video.videoWidth) {
+    statusBox.textContent = "Kamera belum siap.";
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const context = canvas.getContext("2d");
+  context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  canvas.toBlob(function(blob) {
+    if (!blob) {
+      statusBox.textContent = "Gagal mengambil foto.";
+      return;
     }
-  </script>
+
+    photoBlob = blob;
+
+    if (preview.dataset.url) {
+      URL.revokeObjectURL(preview.dataset.url);
+    }
+
+    const imageURL = URL.createObjectURL(blob);
+
+    preview.src = imageURL;
+    preview.dataset.url = imageURL;
+    preview.style.display = "block";
+
+    document.getElementById("retakeBtn").style.display = "block";
+    document.getElementById("downloadBtn").style.display = "block";
+    document.getElementById("captureBtn").disabled = true;
+
+    statusBox.textContent =
+      "Foto berhasil diambil. Periksa hasilnya sebelum disimpan.";
+
+  }, "image/jpeg", 0.95);
+}
+
+function retakePhoto() {
+  photoBlob = null;
+  preview.style.display = "none";
+
+  document.getElementById("retakeBtn").style.display = "none";
+  document.getElementById("downloadBtn").style.display = "none";
+  document.getElementById("captureBtn").disabled = false;
+
+  statusBox.textContent = "Silakan ambil foto ulang.";
+}
+
+function downloadPhoto() {
+  if (!photoBlob) return;
+
+  const url = URL.createObjectURL(photoBlob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "SMART-OMR-MA.jpg";
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  video.srcObject = null;
+
+  document.getElementById("startBtn").disabled = false;
+  document.getElementById("captureBtn").disabled = true;
+  document.getElementById("stopBtn").disabled = true;
+
+  statusBox.textContent = "Kamera sudah ditutup.";
+}
+</script>
+
 </body>
 </html>
