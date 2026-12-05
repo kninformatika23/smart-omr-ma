@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142d4e">
+  <title>SMART OMR MA Bahauddin</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #eef3f9;
+      color: #172b45;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 25px auto;
+      padding: 22px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px #00000015;
+    }
+
+    h1 {
+      color: #174a7e;
+      font-size: 25px;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 20px;
+      margin: 7px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #1769aa;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    video {
+      width: 100%;
+      margin-top: 15px;
+      background: #111;
+      border-radius: 12px;
+    }
+
+    #status {
+      margin-top: 15px;
+      padding: 12px;
+      background: #edf5ff;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>SMART OMR</h1>
+    <h3>MA Bahauddin</h3>
+
+    <p>Sistem Koreksi Lembar Jawaban Komputer</p>
+
+    <button id="startBtn" onclick="startCamera()">
+      📷 BUKA KAMERA
+    </button>
+
+    <button id="stopBtn" onclick="stopCamera()" disabled>
+      TUTUP KAMERA
+    </button>
+
+    <video id="camera" autoplay playsinline></video>
+
+    <div id="status">
+      Kamera belum diaktifkan.
+    </div>
+  </div>
+
+  <script>
+    let cameraStream = null;
+
+    async function startCamera() {
+      const status = document.getElementById("status");
+      const video = document.getElementById("camera");
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+
+      try {
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Browser tidak mendukung akses kamera. Gunakan HTTPS dan browser terbaru.");
+        }
+
+        status.textContent = "Meminta izin kamera...";
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" }
+          },
+          audio: false
+        });
+
+        video.srcObject = cameraStream;
+        await video.play();
+
+        status.textContent = "Kamera berhasil dibuka!";
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+
+      } catch (error) {
+        status.textContent =
+          "Kamera gagal dibuka: " + error.message;
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+
+      document.getElementById("camera").srcObject = null;
+      document.getElementById("status").textContent =
+        "Kamera sudah ditutup.";
+
+      document.getElementById("startBtn").disabled = false;
+      document.getElementById("stopBtn").disabled = true;
+    }
+  </script>
+</body>
+</html>
