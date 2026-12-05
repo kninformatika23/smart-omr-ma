@@ -48,9 +48,11 @@ video,#preview,#rectifiedCanvas{width:100%;display:block;margin-top:14px;border-
   touch-action:pan-y;
 }
 
-#cornerCanvas.active{
+#cornerCanvas{
   touch-action:none;
   cursor:crosshair;
+  user-select:none;
+  -webkit-user-select:none;
 }
 #cornerCanvas.active{touch-action:none;cursor:crosshair}
 #cornerHelp{font-size:13px;line-height:1.5;color:#475569}
@@ -133,6 +135,7 @@ let cameraStream=null;
 let photoBlob=null;
 let corners=[];
 let cornerMode=false;
+let dragCornerIndex=-1;
 let cvReady=false;
 
 const video=document.getElementById("camera");
@@ -298,27 +301,101 @@ function startCornerSelection(){
   setStatus("Silakan tandai sudut kiri atas kertas.");
 }
 
-cornerCanvas.addEventListener("pointerdown",event=>{
-  if(!cornerMode || corners.length>=4)return;
 
+function getCanvasPoint(event){
   const rect=cornerCanvas.getBoundingClientRect();
-  const x=(event.clientX-rect.left)*(cornerCanvas.width/rect.width);
-  const y=(event.clientY-rect.top)*(cornerCanvas.height/rect.height);
 
-  corners.push({x,y});
-  drawCornerMarks();
+  return {
+    x:(event.clientX-rect.left)*(cornerCanvas.width/rect.width),
+    y:(event.clientY-rect.top)*(cornerCanvas.height/rect.height)
+  };
+}
 
-  const names=["kanan atas","kanan bawah","kiri bawah"];
+cornerCanvas.addEventListener("pointerdown",event=>{
+  event.preventDefault();
 
-  if(corners.length<4){
-    setStatus("Sudut tercatat. Sekarang tandai sudut "+names[corners.length-1]+".");
-  }else{
-    cornerMode=false;
-    cornerCanvas.classList.remove("active");
-    document.getElementById("processBtn").disabled=false;
-    setStatus("Empat sudut sudah ditandai. Periksa kembali sebelum meluruskan kertas.");
+  const p=getCanvasPoint(event);
+
+  // Jika belum empat titik, tambahkan titik baru
+  if(cornerMode && corners.length<4){
+    corners.push(p);
+    drawCornerMarks();
+
+    const names=[
+      "kanan atas",
+      "kanan bawah",
+      "kiri bawah"
+    ];
+
+    if(corners.length<4){
+      setStatus(
+        "Sudut tercatat. Tandai sudut "+names[corners.length-1]+"."
+      );
+    }else{
+      cornerMode=false;
+      document.getElementById("processBtn").disabled=false;
+      setStatus(
+        "Empat sudut sudah ditandai. Sentuh dan geser titik jika perlu."
+      );
+    }
+
+    return;
+  }
+
+  // Jika sudah empat titik, cari titik terdekat untuk digeser
+  if(corners.length===4){
+    let nearest=-1;
+    let minDistance=Infinity;
+
+    corners.forEach((corner,index)=>{
+      const dx=corner.x-p.x;
+      const dy=corner.y-p.y;
+      const distance=Math.sqrt(dx*dx+dy*dy);
+
+      if(distance<minDistance){
+        minDistance=distance;
+        nearest=index;
+      }
+    });
+
+    const maxDistance=cornerCanvas.width*0.04;
+
+    if(minDistance<=maxDistance){
+      dragCornerIndex=nearest;
+      cornerCanvas.setPointerCapture(event.pointerId);
+      setStatus(
+        "Menggeser sudut nomor "+(nearest+1)+". Lepaskan jari jika sudah pas."
+      );
+    }
   }
 });
+
+cornerCanvas.addEventListener("pointermove",event=>{
+  if(dragCornerIndex===-1)return;
+
+  event.preventDefault();
+
+  const p=getCanvasPoint(event);
+
+  corners[dragCornerIndex]=p;
+  drawCornerMarks();
+});
+
+function finishCornerDrag(event){
+  if(dragCornerIndex===-1)return;
+
+  dragCornerIndex=-1;
+
+  document.getElementById("processBtn").disabled=false;
+
+  setStatus(
+    "Posisi sudut diperbarui. Periksa kembali keempat sudut sebelum meluruskan."
+  );
+}
+
+cornerCanvas.addEventListener("pointerup",finishCornerDrag);
+cornerCanvas.addEventListener("pointercancel",finishCornerDrag);
+);
 
 function drawCornerMarks(){
   cornerCtx.clearRect(0,0,cornerCanvas.width,cornerCanvas.height);
