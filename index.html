@@ -23,7 +23,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .secondary{background:#52677e}
 .success{background:#168451}
 video,#preview,#rectifiedCanvas{width:100%;display:block;margin-top:14px;border-radius:10px;background:#111}
-#preview,#rectifiedCanvas{display:none;background:white}
+#preview,#rectifiedCanvas{
+  display:none;
+  width:100%;
+  height:auto;
+  background:white;
+  object-fit:contain;
+}
 #status{margin-top:15px;padding:13px;background:#e7f1fc;border-radius:9px;font-size:14px;line-height:1.5}
 .note{font-size:13px;line-height:1.5}
 .total{font-weight:bold;color:#168451}
@@ -364,8 +370,8 @@ function straightenSheet(){
   }
 
   try{
-    const outputWidth=1075;
-    const outputHeight=1650;
+    const outputWidth=1290;
+    const outputHeight=1980;
 
     const source=cv.imread(preview);
 
