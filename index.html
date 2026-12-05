@@ -89,6 +89,25 @@ video,#preview,#rectifiedCanvas{width:100%;display:block;margin-top:14px;border-
 </div>
 
 <div class="section">
+  <h3>🔑 Input Kunci Jawaban</h3>
+  <p class="note">
+    Masukkan kunci jawaban sebelum melakukan koreksi.
+  </p>
+
+  <div id="keyEditor"></div>
+
+  <button class="success" onclick="saveAnswerKey()">
+    SIMPAN KUNCI JAWABAN
+  </button>
+
+  <p id="keyStatus" class="note">
+    Kunci jawaban belum disimpan.
+  </p>
+</div>
+
+  
+  
+<div class="section">
 <h3>📷 Pemindaian Lembar Jawaban</h3>
 <button id="startBtn" onclick="startCamera()">BUKA KAMERA</button>
 <video id="camera" autoplay playsinline></video>
@@ -531,6 +550,128 @@ function drawReferencePoints(){
 
   ctx.restore();
 }
+  
+const answerKey = {
+  A: {},
+  B: {},
+  C: {},
+  D: {}
+};
+
+function buildKeyEditor(){
+  const editor = document.getElementById("keyEditor");
+
+  let html = "";
+
+  html += "<h4>A. Pilihan Ganda</h4>";
+
+  for(let i=1; i<=15; i++){
+    html += `
+      <label>Nomor ${i}</label>
+      <select id="keyA${i}">
+        <option value="">Pilih kunci</option>
+        <option>A</option>
+        <option>B</option>
+        <option>C</option>
+        <option>D</option>
+        <option>E</option>
+      </select>
+    `;
+  }
+
+  html += "<h4>B. Pilihan Ganda Kompleks</h4>";
+
+  for(let i=16; i<=18; i++){
+    html += `<p><b>Nomor ${i}</b></p>`;
+
+    for(const option of ["A","B","C","D","E"]){
+      html += `
+        <label style="display:inline-block;margin:5px">
+          <input type="checkbox" id="keyB${i}${option}">
+          ${option}
+        </label>
+      `;
+    }
+  }
+
+  html += "<h4>C. Benar / Salah</h4>";
+
+  for(let i=19; i<=22; i++){
+    html += `
+      <label>Nomor ${i}</label>
+      <select id="keyC${i}">
+        <option value="">Pilih kunci</option>
+        <option value="B">Benar</option>
+        <option value="S">Salah</option>
+      </select>
+    `;
+  }
+
+  html += "<h4>D. Benar / Salah Pernyataan</h4>";
+
+  for(let i=23; i<=24; i++){
+    for(const statement of ["a","b","c","d"]){
+      html += `
+        <label>Nomor ${i}${statement}</label>
+        <select id="keyD${i}${statement}">
+          <option value="">Pilih kunci</option>
+          <option value="B">Benar</option>
+          <option value="S">Salah</option>
+        </select>
+      `;
+    }
+  }
+
+  editor.innerHTML = html;
+}
+
+function saveAnswerKey(){
+  const getValue = id =>
+    document.getElementById(id).value;
+
+  for(let i=1; i<=15; i++){
+    answerKey.A[i] = getValue("keyA"+i);
+  }
+
+  for(let i=16; i<=18; i++){
+    answerKey.B[i] = ["A","B","C","D","E"].filter(
+      option => document.getElementById(
+        "keyB"+i+option
+      ).checked
+    );
+  }
+
+  for(let i=19; i<=22; i++){
+    answerKey.C[i] = getValue("keyC"+i);
+  }
+
+  for(let i=23; i<=24; i++){
+    for(const statement of ["a","b","c","d"]){
+      answerKey.D[i+statement] =
+        getValue("keyD"+i+statement);
+    }
+  }
+
+  const status = document.getElementById("keyStatus");
+
+  const incomplete =
+    Object.values(answerKey.A).some(v=>!v) ||
+    Object.values(answerKey.B).some(v=>v.length===0) ||
+    Object.values(answerKey.C).some(v=>!v) ||
+    Object.values(answerKey.D).some(v=>!v);
+
+  if(incomplete){
+    status.textContent =
+      "Masih ada kunci yang belum diisi. Periksa kembali.";
+    return;
+  }
+
+  status.textContent =
+    "Kunci jawaban berhasil disimpan untuk sesi ini.";
+}
+
+buildKeyEditor();
+
 </script>
 </body>
 </html>
