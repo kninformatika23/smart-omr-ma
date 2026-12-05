@@ -27,8 +27,25 @@ video,#preview,#rectifiedCanvas{width:100%;display:block;margin-top:14px;border-
 #status{margin-top:15px;padding:13px;background:#e7f1fc;border-radius:9px;font-size:14px;line-height:1.5}
 .note{font-size:13px;line-height:1.5}
 .total{font-weight:bold;color:#168451}
-.scan-stage{position:relative;width:100%;margin-top:14px}
-#cornerCanvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:pan-y}
+.scan-stage{
+  position:relative;
+  width:100%;
+  margin-top:14px;
+  overflow:hidden;
+}
+
+#cornerCanvas{
+  display:block;
+  position:relative;
+  width:100%;
+  height:auto;
+  touch-action:pan-y;
+}
+
+#cornerCanvas.active{
+  touch-action:none;
+  cursor:crosshair;
+}
 #cornerCanvas.active{touch-action:none;cursor:crosshair}
 #cornerHelp{font-size:13px;line-height:1.5;color:#475569}
 </style>
@@ -201,10 +218,18 @@ function capturePhoto(){
 }
 
 function prepareCornerCanvas(){
+  const stage=document.getElementById("scanStage");
+
   cornerCanvas.width=preview.naturalWidth;
   cornerCanvas.height=preview.naturalHeight;
+
   cornerCtx.drawImage(preview,0,0);
-  document.getElementById("scanStage").style.display="block";
+
+  stage.style.display="block";
+
+  document.getElementById("cornerBtn").disabled=false;
+
+  setStatus("Foto siap dikalibrasi. Tekan TANDAI 4 SUDUT KERTAS.");
 }
 
 function retakePhoto(){
