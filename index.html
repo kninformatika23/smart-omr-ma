@@ -373,8 +373,7 @@ function straightenSheet(){
     const outputWidth=1290;
     const outputHeight=1980;
 
-    const source=cv.imread(preview);
-
+    const source=cv.imread(cornerCanvas);
     const srcPoints=cv.matFromArray(4,1,cv.CV_32FC2,[
       corners[0].x,corners[0].y,
       corners[1].x,corners[1].y,
