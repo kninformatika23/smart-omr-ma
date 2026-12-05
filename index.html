@@ -3,345 +3,428 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17365D">
 <title>SMART OMR MA Bahauddin</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 16px;
-  font-family: Arial, sans-serif;
-  background: #edf2f8;
-  color: #18324f;
-}
-
-.container {
-  max-width: 600px;
-  margin: 12px auto;
-  padding: 20px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 3px 15px #0002;
-}
-
-.header {
-  text-align: center;
-  padding-bottom: 15px;
-}
-
-.header h1 {
-  margin-bottom: 5px;
-  color: #174a7e;
-}
-
-.header p {
-  margin-top: 5px;
-  color: #64748b;
-}
-
-.section {
-  margin-top: 20px;
-  padding: 15px;
-  border-radius: 12px;
-  background: #f4f7fb;
-}
-
-.section h3 {
-  margin-top: 0;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-th, td {
-  padding: 10px 7px;
-  border-bottom: 1px solid #dce4ed;
-  text-align: center;
-}
-
-th {
-  background: #e4edf7;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 9px;
-  border: none;
-  border-radius: 10px;
-  background: #1769aa;
-  color: white;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-button.secondary {
-  background: #52677e;
-}
-
-button.success {
-  background: #168451;
-}
-
-video, #preview {
-  width: 100%;
-  display: block;
-  margin-top: 14px;
-  border-radius: 10px;
-  background: #111;
-}
-
-#preview {
-  display: none;
-  background: white;
-}
-
-#status {
-  margin-top: 15px;
-  padding: 13px;
-  background: #e7f1fc;
-  border-radius: 9px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.note {
-  font-size: 13px;
-  color: #64748b;
-  line-height: 1.5;
-}
-
-.total {
-  font-weight: bold;
-  color: #168451;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:Arial,sans-serif;background:#edf2f8;color:#18324f}
+.container{max-width:650px;margin:12px auto;padding:20px;background:white;border-radius:16px;box-shadow:0 3px 15px #0002}
+.header{text-align:center;padding-bottom:15px}
+.header h1{color:#174a7e;margin-bottom:5px}
+.header p,.note{color:#64748b}
+.section{margin-top:20px;padding:15px;border-radius:12px;background:#f4f7fb}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 7px;border-bottom:1px solid #dce4ed;text-align:center}
+th{background:#e4edf7}
+button{width:100%;padding:14px;margin-top:9px;border:0;border-radius:10px;background:#1769aa;color:white;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#52677e}
+.success{background:#168451}
+video,#preview,#rectifiedCanvas{width:100%;display:block;margin-top:14px;border-radius:10px;background:#111}
+#preview,#rectifiedCanvas{display:none;background:white}
+#status{margin-top:15px;padding:13px;background:#e7f1fc;border-radius:9px;font-size:14px;line-height:1.5}
+.note{font-size:13px;line-height:1.5}
+.total{font-weight:bold;color:#168451}
+.scan-stage{position:relative;width:100%;margin-top:14px}
+#cornerCanvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:pan-y}
+#cornerCanvas.active{touch-action:none;cursor:crosshair}
+#cornerHelp{font-size:13px;line-height:1.5;color:#475569}
 </style>
+
+<script async src="https://docs.opencv.org/4.x/opencv.js"></script>
 </head>
 
 <body>
-
 <div class="container">
 
-  <div class="header">
-    <h1>SMART OMR</h1>
-    <h3>MA Bahauddin</h3>
-    <p>Sistem Koreksi Lembar Jawaban</p>
-  </div>
+<div class="header">
+<h1>SMART OMR</h1>
+<h3>MA Bahauddin</h3>
+<p>Sistem Koreksi Lembar Jawaban</p>
+</div>
 
-  <div class="section">
-    <h3>📊 Pembobotan Nilai</h3>
+<div class="section">
+<h3>📊 Pembobotan Nilai</h3>
+<table>
+<thead><tr><th>Bagian</th><th>Jumlah</th><th>Poin</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>15 soal</td><td>15</td></tr>
+<tr><td>B</td><td>3 soal</td><td>9</td></tr>
+<tr><td>C</td><td>4 soal</td><td>10</td></tr>
+<tr><td>D</td><td>8 pernyataan</td><td>16</td></tr>
+<tr><td>E</td><td>4 soal</td><td>8</td></tr>
+<tr><td>F</td><td>4 soal</td><td>12</td></tr>
+<tr><td>G</td><td>3 soal</td><td>30</td></tr>
+<tr class="total"><td colspan="2">TOTAL NILAI</td><td>100</td></tr>
+</tbody>
+</table>
+<p class="note">A–D dikoreksi otomatis. E–G dikoreksi manual.</p>
+</div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Bagian</th>
-          <th>Jumlah</th>
-          <th>Poin</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>A</td><td>15 soal</td><td>15</td></tr>
-        <tr><td>B</td><td>3 soal</td><td>9</td></tr>
-        <tr><td>C</td><td>4 soal</td><td>10</td></tr>
-        <tr><td>D</td><td>8 pernyataan</td><td>16</td></tr>
-        <tr><td>E</td><td>4 soal</td><td>8</td></tr>
-        <tr><td>F</td><td>4 soal</td><td>12</td></tr>
-        <tr><td>G</td><td>3 soal</td><td>30</td></tr>
-        <tr class="total">
-          <td colspan="2">TOTAL NILAI</td>
-          <td>100</td>
-        </tr>
-      </tbody>
-    </table>
+<div class="section">
+<h3>📷 Pemindaian Lembar Jawaban</h3>
+<button id="startBtn" onclick="startCamera()">BUKA KAMERA</button>
+<video id="camera" autoplay playsinline></video>
+<button id="captureBtn" onclick="capturePhoto()" disabled>AMBIL FOTO LEMBAR JAWABAN</button>
+<button id="stopBtn" class="secondary" onclick="stopCamera()" disabled>TUTUP KAMERA</button>
+<div id="status">Kamera belum diaktifkan.</div>
+</div>
 
-    <p class="note">
-      A–D dikoreksi otomatis. E–G dikoreksi secara manual.
-    </p>
-  </div>
+<div class="section">
+<h3>🖼️ Hasil Foto</h3>
+<img id="preview" alt="Foto lembar jawaban">
 
-  <div class="section">
-    <h3>📷 Pemindaian Lembar Jawaban</h3>
+<button id="retakeBtn" class="secondary" onclick="retakePhoto()" style="display:none">FOTO ULANG</button>
+<button id="downloadBtn" class="success" onclick="downloadPhoto()" style="display:none">SIMPAN FOTO KE HP</button>
 
-    <button id="startBtn" onclick="startCamera()">
-      BUKA KAMERA
-    </button>
+<p class="note">Pastikan seluruh lembar jawaban terlihat dan tidak terpotong.</p>
+</div>
 
-    <video id="camera" autoplay playsinline></video>
+<div class="section">
+<h3>📐 Kalibrasi Posisi Kertas</h3>
+<p id="cornerHelp">Ambil foto terlebih dahulu. Setelah itu, tandai empat sudut kertas pada foto.</p>
 
-    <button id="captureBtn" onclick="capturePhoto()" disabled>
-      AMBIL FOTO LEMBAR JAWABAN
-    </button>
+<button id="cornerBtn" onclick="startCornerSelection()" disabled>TANDAI 4 SUDUT KERTAS</button>
 
-    <button id="stopBtn" class="secondary"
-      onclick="stopCamera()" disabled>
-      TUTUP KAMERA
-    </button>
+<div class="scan-stage" id="scanStage" style="display:none">
+<canvas id="cornerCanvas"></canvas>
+</div>
 
-    <div id="status">
-      Kamera belum diaktifkan.
-    </div>
-  </div>
+<button id="resetCornerBtn" class="secondary" onclick="resetCorners()" style="display:none">ULANGI PENANDAAN SUDUT</button>
+<button id="processBtn" class="success" onclick="straightenSheet()" disabled>LURUSKAN KERTAS & CEK TITIK</button>
 
-  <div class="section">
-    <h3>🖼️ Hasil Foto</h3>
+<canvas id="rectifiedCanvas"></canvas>
 
-    <img id="preview" alt="Foto lembar jawaban">
-
-    <button id="retakeBtn" class="secondary"
-      onclick="retakePhoto()" style="display:none">
-      FOTO ULANG
-    </button>
-
-    <button id="downloadBtn" class="success"
-      onclick="downloadPhoto()" style="display:none">
-      SIMPAN FOTO KE HP
-    </button>
-
-    <p class="note">
-      Pastikan seluruh lembar jawaban terlihat, tidak terpotong,
-      dan pencahayaan cukup.
-    </p>
-  </div>
+<p class="note">
+Urutan penandaan: sudut kiri atas, kanan atas, kanan bawah, lalu kiri bawah.
+Titik merah pada hasil akan menjadi patokan awal posisi bulatan.
+</p>
+</div>
 
 </div>
 
 <script>
-let cameraStream = null;
-let photoBlob = null;
+let cameraStream=null;
+let photoBlob=null;
+let corners=[];
+let cornerMode=false;
+let cvReady=false;
 
-const video = document.getElementById("camera");
-const preview = document.getElementById("preview");
-const statusBox = document.getElementById("status");
+const video=document.getElementById("camera");
+const preview=document.getElementById("preview");
+const statusBox=document.getElementById("status");
+const cornerCanvas=document.getElementById("cornerCanvas");
+const cornerCtx=cornerCanvas.getContext("2d");
+const rectifiedCanvas=document.getElementById("rectifiedCanvas");
 
-async function startCamera() {
-  try {
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
+function setStatus(message){
+  statusBox.textContent=message;
+}
+
+function setOpenCVReady(){
+  cvReady=true;
+  setStatus("Mesin pengolah gambar siap. Silakan gunakan kamera.");
+}
+
+window.addEventListener("load",()=>{
+  if(window.cv && cv.Mat){
+    setOpenCVReady();
+  }else if(window.cv){
+    cv.onRuntimeInitialized=setOpenCVReady;
+  }
+});
+
+async function startCamera(){
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       throw new Error("Browser tidak mendukung akses kamera.");
     }
 
-    statusBox.textContent = "Meminta izin kamera...";
+    setStatus("Meminta izin kamera...");
 
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: { ideal: "environment" },
-        width: { ideal: 1920 },
-        height: { ideal: 1080 }
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      video:{
+        facingMode:{ideal:"environment"},
+        width:{ideal:1920},
+        height:{ideal:1080}
       },
-      audio: false
+      audio:false
     });
 
-    video.srcObject = cameraStream;
+    video.srcObject=cameraStream;
     await video.play();
 
-    document.getElementById("startBtn").disabled = true;
-    document.getElementById("captureBtn").disabled = false;
-    document.getElementById("stopBtn").disabled = false;
+    document.getElementById("startBtn").disabled=true;
+    document.getElementById("captureBtn").disabled=false;
+    document.getElementById("stopBtn").disabled=false;
 
-    statusBox.textContent =
-      "Kamera aktif. Arahkan ke seluruh lembar jawaban.";
-
-  } catch (error) {
-    statusBox.textContent =
-      "Kamera gagal dibuka: " + error.message;
+    setStatus("Kamera aktif. Arahkan ke seluruh lembar jawaban.");
+  }catch(error){
+    setStatus("Kamera gagal dibuka: "+error.message);
   }
 }
 
-function capturePhoto() {
-  if (!video.videoWidth) {
-    statusBox.textContent = "Kamera belum siap.";
+function capturePhoto(){
+  if(!video.videoWidth){
+    setStatus("Kamera belum siap.");
     return;
   }
 
-  const canvas = document.createElement("canvas");
+  const canvas=document.createElement("canvas");
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-
-  const context = canvas.getContext("2d");
-  context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-  canvas.toBlob(function(blob) {
-    if (!blob) {
-      statusBox.textContent = "Gagal mengambil foto.";
+  canvas.toBlob(blob=>{
+    if(!blob){
+      setStatus("Gagal mengambil foto.");
       return;
     }
 
-    photoBlob = blob;
+    photoBlob=blob;
+    preview.src=URL.createObjectURL(blob);
 
-    if (preview.dataset.url) {
-      URL.revokeObjectURL(preview.dataset.url);
-    }
+    preview.onload=()=>{
+      prepareCornerCanvas();
+    };
 
-    const imageURL = URL.createObjectURL(blob);
+    preview.style.display="block";
+    document.getElementById("retakeBtn").style.display="block";
+    document.getElementById("downloadBtn").style.display="block";
+    document.getElementById("captureBtn").disabled=true;
+    document.getElementById("cornerBtn").disabled=false;
 
-    preview.src = imageURL;
-    preview.dataset.url = imageURL;
-    preview.style.display = "block";
-
-    document.getElementById("retakeBtn").style.display = "block";
-    document.getElementById("downloadBtn").style.display = "block";
-    document.getElementById("captureBtn").disabled = true;
-
-    statusBox.textContent =
-      "Foto berhasil diambil. Periksa hasilnya sebelum disimpan.";
-
-  }, "image/jpeg", 0.95);
+    setStatus("Foto berhasil diambil. Periksa foto sebelum melanjutkan.");
+  },"image/jpeg",0.95);
 }
 
-function retakePhoto() {
-  photoBlob = null;
-  preview.style.display = "none";
-
-  document.getElementById("retakeBtn").style.display = "none";
-  document.getElementById("downloadBtn").style.display = "none";
-  document.getElementById("captureBtn").disabled = false;
-
-  statusBox.textContent = "Silakan ambil foto ulang.";
+function prepareCornerCanvas(){
+  cornerCanvas.width=preview.naturalWidth;
+  cornerCanvas.height=preview.naturalHeight;
+  cornerCtx.drawImage(preview,0,0);
+  document.getElementById("scanStage").style.display="block";
 }
 
-function downloadPhoto() {
-  if (!photoBlob) return;
+function retakePhoto(){
+  photoBlob=null;
+  corners=[];
+  cornerMode=false;
 
-  const url = URL.createObjectURL(photoBlob);
-  const link = document.createElement("a");
+  preview.style.display="none";
+  rectifiedCanvas.style.display="none";
+  document.getElementById("scanStage").style.display="none";
+  document.getElementById("retakeBtn").style.display="none";
+  document.getElementById("downloadBtn").style.display="none";
+  document.getElementById("cornerBtn").disabled=true;
+  document.getElementById("resetCornerBtn").style.display="none";
+  document.getElementById("processBtn").disabled=true;
+  document.getElementById("captureBtn").disabled=false;
 
-  link.href = url;
-  link.download = "SMART-OMR-MA.jpg";
+  setStatus("Silakan ambil foto ulang.");
+}
+
+function downloadPhoto(){
+  if(!photoBlob)return;
+
+  const url=URL.createObjectURL(photoBlob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="SMART-OMR-MA.jpg";
   link.click();
 
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 
-function stopCamera() {
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream=null;
   }
 
-  video.srcObject = null;
+  video.srcObject=null;
+  document.getElementById("startBtn").disabled=false;
+  document.getElementById("captureBtn").disabled=true;
+  document.getElementById("stopBtn").disabled=true;
+  setStatus("Kamera sudah ditutup.");
+}
 
-  document.getElementById("startBtn").disabled = false;
-  document.getElementById("captureBtn").disabled = true;
-  document.getElementById("stopBtn").disabled = true;
+function startCornerSelection(){
+  if(!photoBlob)return;
 
-  statusBox.textContent = "Kamera sudah ditutup.";
+  corners=[];
+  cornerMode=true;
+  cornerCanvas.classList.add("active");
+  document.getElementById("resetCornerBtn").style.display="block";
+  document.getElementById("processBtn").disabled=true;
+
+  drawCornerMarks();
+
+  document.getElementById("cornerHelp").textContent=
+    "Sentuh empat sudut kertas secara berurutan: kiri atas, kanan atas, kanan bawah, kiri bawah.";
+
+  setStatus("Silakan tandai sudut kiri atas kertas.");
+}
+
+cornerCanvas.addEventListener("pointerdown",event=>{
+  if(!cornerMode || corners.length>=4)return;
+
+  const rect=cornerCanvas.getBoundingClientRect();
+  const x=(event.clientX-rect.left)*(cornerCanvas.width/rect.width);
+  const y=(event.clientY-rect.top)*(cornerCanvas.height/rect.height);
+
+  corners.push({x,y});
+  drawCornerMarks();
+
+  const names=["kanan atas","kanan bawah","kiri bawah"];
+
+  if(corners.length<4){
+    setStatus("Sudut tercatat. Sekarang tandai sudut "+names[corners.length-1]+".");
+  }else{
+    cornerMode=false;
+    cornerCanvas.classList.remove("active");
+    document.getElementById("processBtn").disabled=false;
+    setStatus("Empat sudut sudah ditandai. Periksa kembali sebelum meluruskan kertas.");
+  }
+});
+
+function drawCornerMarks(){
+  cornerCtx.clearRect(0,0,cornerCanvas.width,cornerCanvas.height);
+  cornerCtx.drawImage(preview,0,0);
+
+  corners.forEach((p,index)=>{
+    cornerCtx.beginPath();
+    cornerCtx.arc(p.x,p.y,Math.max(12,cornerCanvas.width/100),0,Math.PI*2);
+    cornerCtx.fillStyle="#ff2020";
+    cornerCtx.fill();
+    cornerCtx.fillStyle="white";
+    cornerCtx.font="bold 24px Arial";
+    cornerCtx.fillText(String(index+1),p.x+12,p.y-12);
+  });
+
+  if(corners.length>1){
+    cornerCtx.beginPath();
+    cornerCtx.moveTo(corners[0].x,corners[0].y);
+    for(let i=1;i<corners.length;i++){
+      cornerCtx.lineTo(corners[i].x,corners[i].y);
+    }
+    if(corners.length===4){
+      cornerCtx.closePath();
+    }
+    cornerCtx.strokeStyle="#ff2020";
+    cornerCtx.lineWidth=5;
+    cornerCtx.stroke();
+  }
+}
+
+function resetCorners(){
+  corners=[];
+  cornerMode=false;
+  cornerCanvas.classList.remove("active");
+  document.getElementById("processBtn").disabled=true;
+  drawCornerMarks();
+  startCornerSelection();
+}
+
+function straightenSheet(){
+  if(!cvReady){
+    setStatus("OpenCV.js belum siap. Pastikan internet aktif dan tunggu sebentar.");
+    return;
+  }
+
+  if(corners.length!==4){
+    setStatus("Tandai empat sudut kertas terlebih dahulu.");
+    return;
+  }
+
+  try{
+    const outputWidth=1075;
+    const outputHeight=1650;
+
+    const source=cv.imread(preview);
+
+    const srcPoints=cv.matFromArray(4,1,cv.CV_32FC2,[
+      corners[0].x,corners[0].y,
+      corners[1].x,corners[1].y,
+      corners[2].x,corners[2].y,
+      corners[3].x,corners[3].y
+    ]);
+
+    const dstPoints=cv.matFromArray(4,1,cv.CV_32FC2,[
+      0,0,
+      outputWidth-1,0,
+      outputWidth-1,outputHeight-1,
+      0,outputHeight-1
+    ]);
+
+    const matrix=cv.getPerspectiveTransform(srcPoints,dstPoints);
+    const result=new cv.Mat();
+
+    cv.warpPerspective(
+      source,result,matrix,
+      new cv.Size(outputWidth,outputHeight),
+      cv.INTER_LINEAR,
+      cv.BORDER_CONSTANT,
+      new cv.Scalar(255,255,255,255)
+    );
+
+    cv.imshow("rectifiedCanvas",result);
+    rectifiedCanvas.style.display="block";
+
+    drawReferencePoints();
+
+    source.delete();
+    srcPoints.delete();
+    dstPoints.delete();
+    matrix.delete();
+    result.delete();
+
+    setStatus("Kertas berhasil diluruskan. Periksa apakah titik merah berada tepat di pusat bulatan.");
+    document.getElementById("cornerHelp").textContent=
+      "Hasil pelurusan tampil di bawah. Titik merah adalah patokan posisi awal yang dihitung dari ukuran kertas.";
+  }catch(error){
+    setStatus("Gagal meluruskan gambar: "+error.message);
+  }
+}
+
+function drawReferencePoints(){
+  const ctx=rectifiedCanvas.getContext("2d");
+  const scale=50;
+
+  const points=[
+    {x:2.4,y:9.6,label:"A1"},
+    {x:5.7,y:9.6,label:"A9"},
+    {x:9.6,y:9.6,label:"A16"},
+    {x:9.6,y:11.8,label:"C19"},
+    {x:13.9,y:9.6,label:"D23a"}
+  ];
+
+  ctx.save();
+  ctx.font="bold 22px Arial";
+  ctx.textBaseline="middle";
+
+  points.forEach(point=>{
+    const x=point.x*scale;
+    const y=point.y*scale;
+
+    ctx.beginPath();
+    ctx.arc(x,y,9,0,Math.PI*2);
+    ctx.fillStyle="#ff2020";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x,y,15,0,Math.PI*2);
+    ctx.strokeStyle="#ff2020";
+    ctx.lineWidth=3;
+    ctx.stroke();
+
+    ctx.fillStyle="#d00000";
+    ctx.fillText(point.label,x+18,y);
+  });
+
+  ctx.restore();
 }
 </script>
-
 </body>
 </html>
